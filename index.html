@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hammerslough Group — Free Grant Consultation</title>
+  <meta name="description" content="Ten questions. Three matched grants. One free 30-minute consultation with Hammerslough Group." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    html, body { background: #F5EFE4; }
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .serif { font-family: 'Fraunces', Georgia, serif; font-optical-sizing: auto; }
+    .grain {
+      background-image: radial-gradient(rgba(26,26,26,0.04) 1px, transparent 1px);
+      background-size: 3px 3px;
+    }
+    .hover-lift { transition: transform 200ms ease, border-color 200ms ease, background 200ms ease; }
+    .hover-lift:hover { transform: translateY(-2px); }
+    .fade-in { animation: fadeIn 400ms ease forwards; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .reveal { animation: reveal 700ms ease forwards; opacity: 0; }
+    @keyframes reveal {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 2px solid #6B1F2A;
+      outline-offset: 2px;
+    }
+    .spin { animation: spin 800ms linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* InfoTooltip styling */
+    .tt-wrap { position: relative; display: inline; }
+    .tt-trigger {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 3px;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px dotted;
+      padding: 0 1px;
+      margin: 0;
+      cursor: help;
+      font: inherit;
+      line-height: inherit;
+      transition: background 150ms ease;
+      border-radius: 1px;
+    }
+    .tt-trigger:hover { background: rgba(107, 31, 42, 0.06); }
+    .tt-icon { transform: translateY(1px); flex-shrink: 0; }
+    .tt-pop {
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      width: 280px;
+      max-width: calc(100vw - 32px);
+      background: #FBF6EC;
+      color: #1A1A1A;
+      border: 1px solid #1A1A1A;
+      border-radius: 2px;
+      padding: 14px 16px;
+      font-size: 13px;
+      line-height: 1.5;
+      font-weight: 400;
+      text-align: left;
+      box-shadow: 0 8px 24px rgba(26, 26, 26, 0.12);
+      animation: ttFadeIn 150ms ease forwards;
+      white-space: normal;
+      cursor: auto;
+    }
+    @keyframes ttFadeIn {
+      from { opacity: 0; transform: translate(-50%, 4px); }
+      to   { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .tt-pop::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 6px solid transparent;
+      border-top-color: #1A1A1A;
+    }
+    .tt-pop::before {
+      content: "";
+      position: absolute;
+      top: calc(100% - 1px);
+      left: 50%;
+      transform: translateX(-50%);
+      border: 6px solid transparent;
+      border-top-color: #FBF6EC;
+      z-index: 1;
+    }
+    .tt-term {
+      display: block;
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 15px;
+      color: #6B1F2A;
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+    .tt-body { display: block; color: #1A1A1A; }
+    .tt-close {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: transparent;
+      border: 0;
+      padding: 4px;
+      cursor: pointer;
+      color: #7A7A7A;
+      display: none;
+      line-height: 0;
+    }
+    .tt-close:hover { color: #1A1A1A; }
+    /* Show × button on touch devices only */
+    @media (hover: none) {
+      .tt-trigger { cursor: pointer; }
+      .tt-close { display: block; }
+    }
+    /* Prevent tooltip from getting clipped on small screens — shift
+       toward viewport if near edges */
+    @media (max-width: 520px) {
+      .tt-pop { width: 260px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel" data-type="module">
+    const { useState, useMemo, useEffect } = React;
+
+    /* ========================================================
+       CONFIG — paste your Apps Script Web App URL here.
+       Until you paste it, submissions log to the console and
+       the confirmation page still appears (useful for testing).
+       ======================================================== */
+    const APPS_SCRIPT_URL = "https://script.google.com/a/macros/hammersloughgroup.com/s/AKfycbySpJNjjVcqY1A4hruakI5_cVI1Pjaoao6opHt4Z6u1aGNv6CE8ZMCkTqRMo2hKj8es/exec";
+    // ========================================================
+
+    /* ========== ICONS ========== */
+    const Icon = ({ children, size = 16, className = "", style = {} }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={style} aria-hidden="true">
+        {children}
+      </svg>
+    );
+    const ArrowRight = (p) => <Icon {...p}><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></Icon>;
+    const ArrowLeft  = (p) => <Icon {...p}><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></Icon>;
+    const Check      = (p) => <Icon {...p}><polyline points="20 6 9 17 4 12"/></Icon>;
+    const Calendar   = (p) => <Icon {...p}><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></Icon>;
+    const Mail       = (p) => <Icon {...p}><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></Icon>;
+    const Building2  = (p) => <Icon {...p}><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></Icon>;
+    const Users      = (p) => <Icon {...p}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></Icon>;
+    const Target     = (p) => <Icon {...p}><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></Icon>;
+    const FileText   = (p) => <Icon {...p}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></Icon>;
+    const ExternalLink = (p) => <Icon {...p}><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></Icon>;
+    const Clock      = (p) => <Icon {...p}><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></Icon>;
+    const Loader     = (p) => <Icon {...p}><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/></Icon>;
+    const InfoIcon   = (p) => <Icon {...p}><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></Icon>;
+    const XIcon      = (p) => <Icon {...p}><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></Icon>;
+
+    /* ========== INFO TOOLTIP ==========
+       Reusable inline popover for explaining jargon (TRL, SBIR, etc.).
+       Desktop: opens on hover. Mobile: opens on tap, closes on tap-away.
+       Clicks never bubble up, so tapping a tooltip inside an option card
+       doesn't accidentally select that option.
+    */
+    function InfoTooltip({ term, children, inverted = false }) {
+      const [open, setOpen] = useState(false);
+      const ref = React.useRef(null);
+
+      const toggle   = (e) => { e.preventDefault(); e.stopPropagation(); setOpen((o) => !o); };
+      const openNow  = (e) => { e.stopPropagation(); setOpen(true); };
+      const closeNow = (e) => { e.stopPropagation(); setOpen(false); };
+
+      React.useEffect(() => {
+        if (!open) return;
+        const onKey = (e) => { if (e.key === "Escape") setOpen(false); };
+        const onDown = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+        document.addEventListener("keydown", onKey);
+        document.addEventListener("mousedown", onDown);
+        document.addEventListener("touchstart", onDown);
+        return () => {
+          document.removeEventListener("keydown", onKey);
+          document.removeEventListener("mousedown", onDown);
+          document.removeEventListener("touchstart", onDown);
+        };
+      }, [open]);
+
+      const termColor = inverted ? "rgba(251,246,236,0.95)" : "#6B1F2A";
+      const underline = inverted ? "rgba(251,246,236,0.5)" : "rgba(107, 31, 42, 0.4)";
+
+      return (
+        <span className="tt-wrap" ref={ref}>
+          <button
+            type="button"
+            onClick={toggle}
+            onMouseEnter={openNow}
+            onMouseLeave={closeNow}
+            className="tt-trigger"
+            style={{ color: termColor, borderBottomColor: underline }}
+            aria-expanded={open}
+            aria-label={`What is ${term}?`}
+          >
+            {term}
+            <InfoIcon size={11} className="tt-icon" style={{ color: termColor, opacity: 0.65 }} />
+          </button>
+          {open && (
+            <span
+              className="tt-pop"
+              onClick={(e) => e.stopPropagation()}
+              onMouseEnter={openNow}
+              onMouseLeave={closeNow}
+              role="tooltip"
+            >
+              <button
+                type="button"
+                onClick={closeNow}
+                className="tt-close"
+                aria-label="Close"
+              >
+                <XIcon size={14} />
+              </button>
+              <span className="tt-term">{term}</span>
+              <span className="tt-body">{children}</span>
+            </span>
+          )}
+        </span>
+      );
+    }
+
+    /* ========== GRANT LIBRARY ==========
+       The library is loaded from the Google Sheet via Apps Script on page
+       load. The hardcoded array below is a fallback — it's used if the
+       fetch fails (offline, Apps Script URL not configured, etc.) so the
+       questionnaire always works.
+    */
+
+    const FALLBACK_GRANTS = [{id:"eicAccelerator",
+        name: "EIC Accelerator Open",
+        funder: "European Innovation Council",
+        amount: "Up to €2.5M grant + €10M equity",
+        deadline: "May 6, 2026 (full proposal)",
+        fitFor: "Deep-tech startups & SMEs (TRL 6+)",
+        url: "https://eic.ec.europa.eu/eic-funding-opportunities/eic-accelerator_en",
+        description: "The EIC Accelerator funds high-risk, high-reward innovation from European startups and SMEs. Six cut-off dates in 2026, total budget of €414M for the Open call. Two-stage process — short proposal then 20-page full proposal with pitch and interview.",
+        category: "eic-eu",
+        tags: { funder: ["eic-eu"], size: ["xlarge", "large"], org: ["startup"], geo: ["eu"], trl: ["pilot", "market"], sectors: ["deeptech", "cleantech", "health", "ai", "hardware"] },
+      }, { id: "eicPathfinder",
+        name: "EIC Pathfinder Open",
+        funder: "European Innovation Council",
+        amount: "Up to €4M",
+        deadline: "May 12, 2026",
+        fitFor: "Early-stage research (TRL 1–4)",
+        url: "https://eic.ec.europa.eu/eic-funding-opportunities_en",
+        description: "Supports advanced research establishing the scientific basis for breakthrough technologies. €166M budget in 2026. Strong fit for university teams and research-heavy deep-tech projects at very early stages, typically in consortia.",
+        category: "eic-eu",
+        tags: { funder: ["eic-eu"], size: ["large", "xlarge"], org: ["research"], geo: ["eu"], trl: ["idea", "prototype"], sectors: ["deeptech", "health", "cleantech", "ai"] },
+      }, { id: "eicTransition",
+        name: "EIC Transition",
+        funder: "European Innovation Council",
+        amount: "Up to €2.5M",
+        deadline: "September 16, 2026",
+        fitFor: "Research teams advancing TRL 4 to TRL 6",
+        url: "https://eic.ec.europa.eu/eic-funding-opportunities_en",
+        description: "For projects advancing prior research results (from Pathfinder, ERC, or Horizon Europe Pillar II) toward market. Single 2026 deadline on September 16. Bridges the gap between academic breakthroughs and commercial-ready innovation.",
+        category: "eic-eu",
+        tags: { funder: ["eic-eu"], size: ["large"], org: ["research", "startup"], geo: ["eu"], trl: ["prototype", "pilot"], sectors: ["deeptech", "health", "cleantech"] },
+      }, { id: "horizonEurope",
+        name: "Horizon Europe Collaborative",
+        funder: "European Commission",
+        amount: "€2M – €20M per project",
+        deadline: "Rolling by work programme topic",
+        fitFor: "Cross-border consortia, research + industry",
+        url: "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/home",
+        description: "Funds collaborative projects with partners across multiple EU countries. Strong fit if you can assemble a consortium — universities, companies, and public bodies working together on a defined topic. Work programmes published in advance with specific deadlines per call.",
+        category: "eic-eu",
+        tags: { funder: ["eic-eu"], size: ["xlarge"], org: ["research", "nonprofit"], geo: ["eu"], trl: ["prototype", "pilot", "market"], sectors: ["deeptech", "cleantech", "health", "social"] },
+      }, { id: "nihOmnibus",
+        name: "NIH SBIR/STTR Omnibus",
+        funder: "National Institutes of Health",
+        amount: "Phase I: $300K · Phase II: up to $2M",
+        deadline: "September 5, 2026 (next standard date)",
+        fitFor: "Small businesses in biomedical / health / life sciences",
+        url: "https://seed.nih.gov/small-business-funding/find-funding/sbir-sttr-funding-opportunities",
+        description: "The NIH parent SBIR/STTR announcement funds investigator-initiated research across biomedicine. Following the April 2026 reauthorization, the next standard receipt date is September 5. Three standard due dates per year: January 5, April 5, September 5.",
+        category: "sbir",
+        tags: { funder: ["sbir", "federal"], size: ["medium", "large"], org: ["startup", "research"], geo: ["us"], trl: ["prototype", "pilot"], sectors: ["health", "biotech"] },
+      }, { id: "nsfSbir",
+        name: "NSF SBIR/STTR Phase I",
+        funder: "NSF America's Seed Fund",
+        amount: "Up to $305K (Phase I)",
+        deadline: "July 2026 target (post-reauthorization)",
+        fitFor: "Deep-tech startups across science & engineering",
+        url: "https://seedfund.nsf.gov/solicitations/",
+        description: "NSF operates a rolling Project Pitch model — submit a 3-page pitch, hear back in ~3 weeks, and if invited, submit a full proposal. Covers AI, advanced computing, biotech, clean energy, quantum, semiconductors, and more. Non-dilutive.",
+        category: "sbir",
+        tags: { funder: ["sbir", "federal"], size: ["medium"], org: ["startup"], geo: ["us"], trl: ["prototype", "pilot"], sectors: ["deeptech", "ai", "cleantech", "hardware", "biotech"] },
+      }, { id: "nsfResearch",
+        name: "NSF Research Grants",
+        funder: "National Science Foundation",
+        amount: "Typically $250K – $1.5M",
+        deadline: "Rolling, by directorate",
+        fitFor: "University research labs, faculty PIs",
+        url: "https://www.nsf.gov/funding/",
+        description: "Standard NSF research grants span nearly every scientific discipline. Deadlines vary by program; many directorates accept proposals on a rolling basis. The right fit depends heavily on your field — worth a conversation to identify which program and officer to target.",
+        category: "federal",
+        tags: { funder: ["federal"], size: ["medium", "large"], org: ["research"], geo: ["us"], trl: ["idea", "prototype"], sectors: ["deeptech", "ai", "cleantech", "biotech"] },
+      }, { id: "dodSbir",
+        name: "DoD SBIR/STTR",
+        funder: "Department of Defense",
+        amount: "Phase I: ~$250K · Phase II: $1–2M+",
+        deadline: "Multiple BAAs per year — next expected summer 2026",
+        fitFor: "Dual-use tech with defense relevance",
+        url: "https://www.sbir.gov/topics",
+        description: "DoD runs the largest SBIR program by budget, with multiple Broad Agency Announcements annually across Air Force, Army, Navy, and other components. Topics are pre-released 21–45 days before full solicitation. Typically 90–120 days from submission to notification.",
+        category: "sbir",
+        tags: { funder: ["sbir", "federal"], size: ["medium", "large"], org: ["startup"], geo: ["us"], trl: ["prototype", "pilot", "market"], sectors: ["deeptech", "ai", "hardware"] },
+      }, { id: "doeSbir",
+        name: "DoE SBIR/STTR",
+        funder: "Department of Energy",
+        amount: "Phase I: up to $200K · Phase II: up to $1.1M",
+        deadline: "Two releases annually (Release 1 & 2)",
+        fitFor: "Clean energy, grid, nuclear, advanced materials",
+        url: "https://science.osti.gov/sbir/Funding-Opportunities",
+        description: "DoE SBIR topics cover clean energy, grid modernization, energy storage, advanced nuclear, critical minerals, and fossil energy. Topics released approximately one month before each FOA; full proposals due about four months after FOA opens. Strong technical bar.",
+        category: "sbir",
+        tags: { funder: ["sbir", "federal"], size: ["medium"], org: ["startup"], geo: ["us"], trl: ["prototype", "pilot"], sectors: ["cleantech", "hardware", "deeptech"] },
+      }, { id: "usdaSbir",
+        name: "USDA SBIR/STTR",
+        funder: "USDA National Institute of Food and Agriculture",
+        amount: "Phase I: up to $175K · Phase II: up to $600K",
+        deadline: "Annual solicitation — expected May–June 2026",
+        fitFor: "Agricultural technology & food systems small businesses",
+        url: "https://www.nifa.usda.gov/grants/programs/sbir-sttr",
+        description: "USDA SBIR funds precision agriculture, rural broadband, post-harvest tech, food safety, and natural resource management. Phase I applicants can also receive up to $6,500 in Technical and Business Assistance. Single annual solicitation typically released in spring.",
+        category: "sbir",
+        tags: { funder: ["sbir", "federal"], size: ["small", "medium"], org: ["startup"], geo: ["us"], trl: ["prototype", "pilot"], sectors: ["agtech", "cleantech", "hardware"] },
+      }, { id: "usdaValueAdded",
+        name: "USDA Value-Added Producer Grants",
+        funder: "USDA Rural Development",
+        amount: "Planning: up to $75K · Working capital: up to $250K",
+        deadline: "April 22, 2026",
+        fitFor: "Agricultural producers expanding into value-added products",
+        url: "https://www.rd.usda.gov/programs-services/business-programs/value-added-producer-grants",
+        description: "Supports agricultural producers turning raw commodities into higher-value products — planning activities like feasibility studies and business plans, or working capital for processing, packaging, marketing, and inventory. A rare grant aimed at farmers and food producers rather than technologists.",
+        category: "small-business",
+        tags: { funder: ["foundation", "federal"], size: ["small", "medium"], org: ["startup", "individual"], geo: ["us"], trl: ["market"], sectors: ["agtech", "social"] },
+      }, { id: "foundationLandscape",
+        name: "Foundation & State Grant Landscape",
+        funder: "Various foundations & state programs",
+        amount: "$10K – $250K typical",
+        deadline: "Rolling — many cycles per year",
+        fitFor: "Nonprofits, mission-driven programs, early-stage orgs",
+        url: null,
+        description: "Foundation and state grants are the right entry point for many nonprofits and smaller organizations — faster cycles, lighter applications (often 1–5 pages), and funders who care deeply about mission fit. The landscape is fragmented; our consultation will identify the three or four funders where you have the strongest shot.",
+        category: "foundation",
+        tags: { funder: ["foundation"], size: ["small", "medium"], org: ["nonprofit", "individual"], geo: ["us", "eu", "global"], trl: ["market"], sectors: ["social", "health", "arts", "education"] },
+      }, { id: "majorFoundations",
+        name: "Major Private Foundations",
+        funder: "Gates, Ford, RWJF, MacArthur, and peers",
+        amount: "$50K – $1M+ (varies)",
+        deadline: "Varies by program — often rolling or invitation-based",
+        fitFor: "Established nonprofits with mission alignment",
+        url: null,
+        description: "Major US private foundations fund at scale in specific focus areas: Gates in global health and education, Robert Wood Johnson in health equity, MacArthur in climate and democracy, Ford in social justice. Most require strong existing organizational infrastructure, a specific programmatic ask, and often invitation or introduction.",
+        category: "foundation",
+        tags: { funder: ["foundation", "private"], size: ["medium", "large", "xlarge"], org: ["nonprofit", "research"], geo: ["us", "global"], trl: ["market"], sectors: ["health", "social", "education"] },
+      }, { id: "amberGrant",
+        name: "Amber Grant for Women",
+        funder: "WomensNet",
+        amount: "$10K monthly · $50K year-end",
+        deadline: "Rolling monthly",
+        fitFor: "Women-owned businesses (US & Canada)",
+        url: "https://ambergrantsforwomen.com/",
+        description: "Monthly $10K grants for women-owned businesses of all sizes, including pre-revenue and idea-stage ventures. Three grants awarded each month (Amber, Startup, and rotating Business Category grants). Three year-end $50K grants. Simple narrative-driven application. $15 application fee.",
+        category: "small-business",
+        tags: { funder: ["private", "foundation"], size: ["small"], org: ["startup", "individual", "nonprofit"], geo: ["us"], trl: ["idea", "prototype", "market"], sectors: ["social", "agtech", "health", "arts", "education"] },
+      }, { id: "communityFoundation",
+        name: "Community Foundation Grants",
+        funder: "Local & regional community foundations",
+        amount: "$5K – $100K typical",
+        deadline: "Varies — often quarterly",
+        fitFor: "Local nonprofits and community projects",
+        url: null,
+        description: "Community foundations exist in virtually every US metro area and fund local nonprofits, programs, and initiatives. Strong fit if your work has a clear geographic footprint. Applications tend to be shorter and funders are often more accessible than national foundations. Your location determines which ones apply.",
+        category: "foundation",
+        tags: { funder: ["foundation"], size: ["small"], org: ["nonprofit", "individual"], geo: ["us"], trl: ["market"], sectors: ["social", "arts", "education", "health"] },
+      }];
+
+    function matchGrants(answers, library) {
+      const { orgType, funderType, fundingSize, geography, sector, maturity } = answers;
+      if (!library || library.length === 0) return [];
+
+      const BROADLY_APPLICABLE = new Set(["nihOmnibus", "nsfSbir", "foundationLandscape", "eicAccelerator", "amberGrant"]);
+
+      const scored = library.map((grant) => {
+        let score = 0;
+        const t = grant.tags || {};
+        const funderTags = t.funder || [];
+        const sizeTags = t.size || [];
+        const orgTags = t.org || [];
+        const geoTags = t.geo || [];
+        const trlTags = t.trl || [];
+        const sectorTags = t.sectors || [];
+
+        if (funderType.some((f) => funderTags.includes(f))) score += 5;
+        if (sizeTags.includes(fundingSize)) score += 3;
+        if (orgTags.includes(orgType)) score += 3;
+        if (geography) {
+          if (geoTags.includes(geography)) score += 4;
+          if (geography === "us" && geoTags.length === 1 && geoTags[0] === "eu") score -= 10;
+          if (geography === "eu" && geoTags.length === 1 && geoTags[0] === "us") score -= 10;
+        }
+        if (sector && sectorTags.includes(sector)) score += 3;
+        if (maturity && trlTags.includes(maturity)) score += 2;
+        if (funderType.includes("unsure") && BROADLY_APPLICABLE.has(grant.id)) {
+          score += 1;
+        }
+        return { grant, score };
+      });
+
+      scored.sort((a, b) => b.score - a.score);
+
+      const picked = [];
+      const usedCategories = new Set();
+      for (const { grant, score } of scored) {
+        if (score <= 0) continue;
+        if (!usedCategories.has(grant.category)) {
+          picked.push(grant);
+          usedCategories.add(grant.category);
+        }
+        if (picked.length === 3) break;
+      }
+
+      if (picked.length < 3) {
+        for (const { grant, score } of scored) {
+          if (score <= 0) continue;
+          if (!picked.includes(grant)) picked.push(grant);
+          if (picked.length === 3) break;
+        }
+      }
+
+      return picked;
+    }
+
+    /* ========== SUBMISSION ==========
+       Apps Script web apps don't accept CORS preflights, so we
+       send as text/plain (a "simple request") with a JSON body.
+       The Apps Script parses e.postData.contents.
+    */
+    async function submitToAppsScript(payload) {
+      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.startsWith("PASTE_")) {
+        console.warn("[Hammerslough] APPS_SCRIPT_URL not configured — logging payload instead:", payload);
+        return { ok: true, _mock: true };
+      }
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          mode: "cors",
+          // NOTE: do NOT set Content-Type to application/json — that
+          // triggers a CORS preflight, which Apps Script can't handle.
+          // text/plain is a "simple request" and goes through.
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload),
+          redirect: "follow",
+        });
+        const json = await res.json().catch(() => ({}));
+        return json;
+      } catch (err) {
+        console.error("[Hammerslough] Submission failed:", err);
+        return { ok: false, error: String(err) };
+      }
+    }
+
+    /* ========== FORM PRIMITIVES ========== */
+
+    function ChoiceGrid({ value, onChange, options, compact = false }) {
+      return (
+        <div className="grid gap-3">
+          {options.map((opt) => {
+            const selected = value === opt.value;
+            return (
+              <button
+                key={opt.value}
+                onClick={() => onChange(opt.value)}
+                className={`text-left border hover-lift flex items-start gap-4 ${compact ? "p-4" : "p-5 md:p-6"}`}
+                style={{
+                  borderColor: selected ? "#6B1F2A" : "rgba(26, 26, 26, 0.15)",
+                  background: selected ? "#6B1F2A" : "#FBF6EC",
+                  color: selected ? "#F5EFE4" : "#6B1F2A",
+                  borderRadius: "2px",
+                }}
+              >
+                {opt.icon && (
+                  <div className="mt-1 shrink-0" style={{ color: selected ? "#F5EFE4" : "#4A4A4A" }}>{opt.icon}</div>
+                )}
+                <div className="flex-1">
+                  <div className={`serif font-medium mb-1 ${compact ? "text-lg" : "text-xl md:text-2xl"}`}>{opt.label}</div>
+                  {opt.desc && (
+                    <div className="text-sm leading-relaxed" style={{ color: selected ? "rgba(251,246,236,0.8)" : "#4A4A4A" }}>{opt.desc}</div>
+                  )}
+                </div>
+                <ArrowRight size={18} className="mt-1.5 shrink-0" style={{ color: selected ? "#F5EFE4" : "#7A7A7A" }} />
+              </button>
+            );
+          })}
+        </div>
+      );
+    }
+
+    function MultiGrid({ values, onToggle, options }) {
+      return (
+        <div className="grid sm:grid-cols-2 gap-3 mb-8">
+          {options.map((opt) => {
+            const selected = values.includes(opt.value);
+            return (
+              <button
+                key={opt.value}
+                onClick={() => onToggle(opt.value)}
+                className="text-left p-4 border hover-lift flex items-center gap-3"
+                style={{
+                  borderColor: selected ? "#6B1F2A" : "rgba(26, 26, 26, 0.15)",
+                  background: selected ? "#6B1F2A" : "#FBF6EC",
+                  color: selected ? "#F5EFE4" : "#6B1F2A",
+                  borderRadius: "2px",
+                }}
+              >
+                <div
+                  className="w-5 h-5 border flex items-center justify-center shrink-0"
+                  style={{
+                    borderColor: selected ? "#F5EFE4" : "rgba(26, 26, 26, 0.3)",
+                    background: selected ? "#F5EFE4" : "transparent",
+                    borderRadius: "1px",
+                  }}
+                >
+                  {selected && <Check size={14} style={{ color: "#6B1F2A" }} strokeWidth={3} />}
+                </div>
+                <span className="text-base">{opt.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      );
+    }
+
+    function NavRow({ onBack, onNext, nextLabel = "Continue", nextDisabled }) {
+      return (
+        <div className="flex items-center justify-between pt-4">
+          <button onClick={onBack} className="inline-flex items-center gap-2 text-sm" style={{ color: "#4A4A4A" }}>
+            <ArrowLeft size={16} /> Back
+          </button>
+          <button
+            onClick={onNext}
+            disabled={nextDisabled}
+            className="inline-flex items-center gap-2 px-6 py-3 text-sm hover-lift disabled:opacity-30 disabled:cursor-not-allowed"
+            style={{ background: "#6B1F2A", color: "#F5EFE4", borderRadius: "2px" }}
+          >
+            {nextLabel} <ArrowRight size={16} />
+          </button>
+        </div>
+      );
+    }
+
+    function Field({ label, children }) {
+      return (
+        <label className="block">
+          <div className="text-xs uppercase tracking-[0.15em] mb-2" style={{ color: "#4A4A4A" }}>{label}</div>
+          {children}
+        </label>
+      );
+    }
+
+    function Input({ value, onChange, type = "text", placeholder = "" }) {
+      return (
+        <input
+          type={type}
+          value={value}
+          placeholder={placeholder}
+          onChange={(e) => onChange(e.target.value)}
+          className="w-full px-4 py-3 bg-transparent border focus:outline-none transition-colors"
+          style={{ borderColor: "rgba(26, 26, 26, 0.25)", color: "#6B1F2A", borderRadius: "2px" }}
+          onFocus={(e) => (e.target.style.borderColor = "#6B1F2A")}
+          onBlur={(e) => (e.target.style.borderColor = "rgba(26, 26, 26, 0.25)")}
+        />
+      );
+    }
+
+    function TextArea({ value, onChange, placeholder }) {
+      return (
+        <textarea
+          rows={3}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          className="w-full px-4 py-3 bg-transparent border focus:outline-none resize-none"
+          style={{ borderColor: "rgba(26, 26, 26, 0.25)", color: "#6B1F2A", borderRadius: "2px" }}
+          onFocus={(e) => (e.target.style.borderColor = "#6B1F2A")}
+          onBlur={(e) => (e.target.style.borderColor = "rgba(26, 26, 26, 0.25)")}
+        />
+      );
+    }
+
+    /* ========== WELCOME ========== */
+
+    function Stat({ value, label }) {
+      return (
+        <div>
+          <div className="serif text-3xl md:text-4xl mb-1" style={{ color: "#6B1F2A" }}>{value}</div>
+          <div className="text-xs uppercase tracking-[0.15em]" style={{ color: "#7A7A7A" }}>{label}</div>
+        </div>
+      );
+    }
+
+    function Welcome({ onStart }) {
+      return (
+        <div className="fade-in">
+          <div className="text-xs uppercase tracking-[0.2em] mb-6" style={{ color: "#7A7A7A" }}>Free grant consultation</div>
+          <h1 className="serif text-5xl md:text-7xl leading-[0.95] tracking-tight mb-8" style={{ color: "#6B1F2A" }}>
+            Ten questions.<br />
+            <span style={{ fontStyle: "italic", fontWeight: 400 }}>Three matched grants.</span><br />
+            One free consultation.
+          </h1>
+          <p className="text-lg leading-relaxed max-w-xl mb-10" style={{ color: "#1A1A1A" }}>
+            Tell us about your organization and goals. We'll show you three currently-open grants drawn from a curated library of 15 — matched to your profile across funders ranging from EIC and SBIR to foundations and small business grants.
+          </p>
+          <button
+            onClick={onStart}
+            className="group inline-flex items-center gap-3 px-8 py-4 text-base hover-lift"
+            style={{ background: "#6B1F2A", color: "#F5EFE4", borderRadius: "2px" }}
+          >
+            Begin
+            <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
+          </button>
+          <div className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-6 pt-10 border-t" style={{ borderColor: "rgba(26, 26, 26, 0.12)" }}>
+            <Stat value="$3M+" label="Secured for clients" />
+            <Stat value="300+" label="Federal grants submitted" />
+            <Stat value="~5 min" label="To complete" />
+            <Stat value="$0" label="Free consultation" />
+          </div>
+        </div>
+      );
+    }
+
+    /* ========== GRANT RESULTS ========== */
+
+    function InclusionItem({ children }) {
+      return (
+        <div className="flex items-start gap-3 text-sm leading-relaxed">
+          <Check size={16} className="mt-0.5 shrink-0" style={{ color: "#F5EFE4" }} />
+          <span style={{ color: "rgba(251,246,236,0.92)" }}>{children}</span>
+        </div>
+      );
+    }
+
+    function GrantResults({ grants, onBookConsult, onRestart }) {
+      const hasGrants = grants.length > 0;
+      return (
+        <div>
+          <div className="reveal">
+            <div className="text-xs uppercase tracking-[0.2em] mb-6" style={{ color: "#7A7A7A" }}>Your matched opportunities</div>
+            {hasGrants ? (
+              <>
+                <h1 className="serif text-4xl md:text-5xl leading-[1.05] tracking-tight mb-4" style={{ color: "#6B1F2A" }}>
+                  Here are {grants.length === 1 ? "a" : "three"}<br />
+                  <span style={{ fontStyle: "italic", fontWeight: 400 }}>currently-open {grants.length === 1 ? "grant" : "grants"}</span><br />
+                  worth a closer look.
+                </h1>
+                <p className="text-lg leading-relaxed mb-10 max-w-2xl" style={{ color: "#1A1A1A" }}>
+                  These are real, currently-open funding opportunities matched to your profile. They're a starting point, not a shortlist — the right next step is a short conversation to figure out which ones are actually worth pursuing for you.
+                </p>
+              </>
+            ) : (
+              <>
+                <h1 className="serif text-4xl md:text-5xl leading-[1.05] tracking-tight mb-4" style={{ color: "#6B1F2A" }}>
+                  Let's talk before<br />
+                  <span style={{ fontStyle: "italic", fontWeight: 400 }}>we narrow down.</span>
+                </h1>
+                <p className="text-lg leading-relaxed mb-10 max-w-2xl" style={{ color: "#1A1A1A" }}>
+                  Your profile is distinctive enough that we'd rather not recommend grants without a conversation first. Book a free consultation and we'll walk through the landscape properly, instead of guessing.
+                </p>
+              </>
+            )}
+          </div>
+
+          {hasGrants && (
+            <div className="space-y-4 mb-12">
+              {grants.map((g, i) => (
+                <div
+                  key={g.name}
+                  className="reveal p-6 md:p-8 border"
+                  style={{
+                    animationDelay: `${150 + i * 120}ms`,
+                    borderColor: "rgba(26, 26, 26, 0.15)",
+                    background: "#FBF6EC",
+                    borderRadius: "2px",
+                  }}
+                >
+                  <div className="flex items-start justify-between gap-6 mb-4 flex-wrap">
+                    <div className="flex-1 min-w-0">
+                      <div className="text-xs uppercase tracking-[0.2em] mb-2" style={{ color: "#7A7A7A" }}>{g.funder}</div>
+                      <div className="serif text-2xl md:text-3xl leading-tight" style={{ color: "#6B1F2A" }}>{g.name}</div>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <div className="serif text-xl md:text-2xl" style={{ color: "#6B1F2A" }}>{g.amount}</div>
+                      <div className="text-xs uppercase tracking-[0.15em] mt-1" style={{ color: "#7A7A7A" }}>Award size</div>
+                    </div>
+                  </div>
+                  <p className="leading-relaxed mb-5" style={{ color: "#1A1A1A" }}>{g.description}</p>
+                  <div className="flex flex-wrap gap-x-8 gap-y-3 text-sm items-center">
+                    <div className="flex items-center gap-2" style={{ color: "#4A4A4A" }}>
+                      <Clock size={14} />
+                      <span><span style={{ color: "#7A7A7A" }}>Next deadline:</span> <span style={{ color: "#6B1F2A", fontWeight: 500 }}>{g.deadline}</span></span>
+                    </div>
+                    <div style={{ color: "#4A4A4A" }}>
+                      <span style={{ color: "#7A7A7A" }}>Best for:</span> <span style={{ color: "#6B1F2A" }}>{g.fitFor}</span>
+                    </div>
+                    {g.url && (
+                      <a
+                        href={g.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="ml-auto inline-flex items-center gap-1.5 text-sm"
+                        style={{ color: "#6B1F2A" }}
+                      >
+                        Learn more <ExternalLink size={14} />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div
+            className="reveal p-8 md:p-12 mb-6"
+            style={{ animationDelay: `${150 + grants.length * 120}ms`, background: "#6B1F2A", color: "#F5EFE4", borderRadius: "2px" }}
+          >
+            <div className="text-xs uppercase tracking-[0.2em] mb-4" style={{ color: "rgba(251,246,236,0.65)" }}>Your free consultation</div>
+            <h2 className="serif text-3xl md:text-4xl leading-[1.1] tracking-tight mb-5">
+              {hasGrants ? <>Now let's talk through<br />which is right for you.</> : <>Let's have that<br />conversation.</>}
+            </h2>
+            <p className="leading-relaxed mb-8 max-w-2xl" style={{ color: "rgba(251,246,236,0.88)" }}>
+              Book a free 30-minute video or phone call. We'll review your project, assess grant readiness, and discuss the right next steps — all before you spend a dollar. No obligation, just clarity.
+            </p>
+
+            <div className="grid sm:grid-cols-2 gap-3 mb-8">
+              <InclusionItem>30-minute video or phone consultation</InclusionItem>
+              <InclusionItem>Honest assessment of grant readiness</InclusionItem>
+              <InclusionItem>Landscape overview for your sector</InclusionItem>
+              <InclusionItem>No obligation — just clarity</InclusionItem>
+            </div>
+
+            <button
+              onClick={onBookConsult}
+              className="group inline-flex items-center gap-3 px-8 py-4 hover-lift"
+              style={{ background: "#F5EFE4", color: "#6B1F2A", borderRadius: "2px" }}
+            >
+              <Calendar size={18} />
+              Book my free consultation
+              <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
+            </button>
+          </div>
+
+          <div className="pt-8 border-t flex items-center justify-between" style={{ borderColor: "rgba(26, 26, 26, 0.15)" }}>
+            <button onClick={onRestart} className="text-sm inline-flex items-center gap-2" style={{ color: "#4A4A4A" }}>
+              <ArrowLeft size={16} /> Start over
+            </button>
+            <div className="text-xs" style={{ color: "#7A7A7A" }}>Grants listed are currently open. Deadlines and amounts subject to change.</div>
+          </div>
+        </div>
+      );
+    }
+
+    /* ========== CONSULTATION BOOKING ========== */
+
+    function ConsultationBooking({ answers, update, onBack, onSubmit, submitting, submitError }) {
+      const valid = answers.contactName.trim() && /\S+@\S+\.\S+/.test(answers.contactEmail) && !submitting;
+      return (
+        <div className="fade-in">
+          <div className="text-xs uppercase tracking-[0.2em] mb-6" style={{ color: "#7A7A7A" }}>Almost there</div>
+          <h1 className="serif text-4xl md:text-5xl leading-[1.05] tracking-tight mb-4" style={{ color: "#6B1F2A" }}>
+            Book your<br />
+            <span style={{ fontStyle: "italic", fontWeight: 400 }}>free consultation.</span>
+          </h1>
+          <p className="text-lg leading-relaxed mb-10 max-w-xl" style={{ color: "#1A1A1A" }}>
+            Share a few details and we'll be in touch within one business day to confirm a time for your free 30-minute strategy session.
+          </p>
+
+          <div className="space-y-5 mb-8">
+            <Field label="Your name">
+              <Input value={answers.contactName} onChange={(v) => update("contactName", v)} />
+            </Field>
+            <Field label="Email">
+              <Input type="email" value={answers.contactEmail} onChange={(v) => update("contactEmail", v)} placeholder="you@example.com" />
+            </Field>
+            <Field label="Organization (optional)">
+              <Input value={answers.orgName} onChange={(v) => update("orgName", v)} />
+            </Field>
+            <Field label="Anything else we should know? (optional)">
+              <TextArea value={answers.focus} onChange={(v) => update("focus", v)} placeholder="Specific grant, deadline, or context for the call…" />
+            </Field>
+          </div>
+
+          {submitError && (
+            <div className="mb-6 p-4 text-sm" style={{ background: "#F5E0DC", color: "#6B1F2A", borderRadius: "2px", border: "1px solid rgba(107, 31, 42, 0.25)" }}>
+              We couldn't submit your request ({submitError}). Please try again or email us directly at a.hammerslough@gmail.com.
+            </div>
+          )}
+
+          <div className="flex items-center justify-between pt-4">
+            <button onClick={onBack} disabled={submitting} className="inline-flex items-center gap-2 text-sm disabled:opacity-40" style={{ color: "#4A4A4A" }}>
+              <ArrowLeft size={16} /> Back to my grants
+            </button>
+            <button
+              onClick={onSubmit}
+              disabled={!valid}
+              className="inline-flex items-center gap-2 px-8 py-4 hover-lift disabled:opacity-40 disabled:cursor-not-allowed"
+              style={{ background: "#6B1F2A", color: "#F5EFE4", borderRadius: "2px" }}
+            >
+              {submitting ? (
+                <>
+                  <Loader size={16} className="spin" /> Submitting…
+                </>
+              ) : (
+                <>
+                  <Calendar size={16} /> Request my consultation
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    /* ========== CONFIRMATION ========== */
+
+    function Confirmation({ answers, onRestart }) {
+      const firstName = answers.contactName.split(" ")[0];
+      return (
+        <div className="fade-in">
+          <div className="text-xs uppercase tracking-[0.2em] mb-6" style={{ color: "#7A7A7A" }}>Confirmed</div>
+          <h1 className="serif text-4xl md:text-6xl leading-[1.0] tracking-tight mb-6" style={{ color: "#6B1F2A" }}>
+            Thank you, {firstName}.<br />
+            <span style={{ fontStyle: "italic", fontWeight: 400 }}>We'll be in touch soon.</span>
+          </h1>
+          <p className="text-lg leading-relaxed mb-10 max-w-xl" style={{ color: "#1A1A1A" }}>
+            We've received your request and will reach out to <span style={{ color: "#6B1F2A", fontWeight: 500 }}>{answers.contactEmail}</span> within one business day to schedule your free 30-minute consultation. You'll also get a copy of your matched grants by email.
+          </p>
+
+          <div className="p-6 md:p-8 mb-10" style={{ background: "#FBF6EC", border: "1px solid rgba(26, 26, 26, 0.15)", borderRadius: "2px" }}>
+            <div className="text-xs uppercase tracking-[0.15em] mb-3" style={{ color: "#7A7A7A" }}>While you wait</div>
+            <div className="serif text-xl mb-2" style={{ color: "#6B1F2A" }}>A thought to sit with.</div>
+            <p className="leading-relaxed" style={{ color: "#1A1A1A" }}>
+              Before our call, jot down the single sentence that best describes the problem your work solves. The strongest grant applications we've written always start from a crisp answer to that question — it's the foundation everything else builds on.
+            </p>
+          </div>
+
+          <div className="flex items-center justify-between pt-6 border-t" style={{ borderColor: "rgba(26, 26, 26, 0.15)" }}>
+            <a
+              href="mailto:a.hammerslough@gmail.com"
+              className="inline-flex items-center gap-2 text-sm"
+              style={{ color: "#6B1F2A" }}
+            >
+              <Mail size={14} /> Email us directly
+            </a>
+            <button onClick={onRestart} className="text-sm inline-flex items-center gap-2" style={{ color: "#4A4A4A" }}>
+              Start over <ArrowRight size={16} />
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    /* ========== MAIN APP ========== */
+
+    const STEP = {
+      WELCOME: 0,
+      ORG_TYPE: 1,
+      STAGE: 2,
+      FUNDER: 3,
+      SIZE: 4,
+      TIMELINE: 5,
+      GEOGRAPHY: 6,
+      SECTOR: 7,
+      MATURITY: 8,
+      TEAM: 9,
+      EXPERIENCE: 10,
+      RESULTS: 11,
+      BOOKING: 12,
+      CONFIRMED: 13,
+    };
+
+    const INITIAL_ANSWERS = {
+      orgType: null,
+      stage: null,
+      funderType: [],
+      fundingSize: null,
+      timeline: null,
+      geography: null,
+      sector: null,
+      maturity: null,
+      team: null,
+      experience: null,
+      contactName: "",
+      contactEmail: "",
+      orgName: "",
+      focus: "",
+    };
+
+    function GrantQuestionnaire() {
+      const [step, setStep] = useState(STEP.WELCOME);
+      const [answers, setAnswers] = useState(INITIAL_ANSWERS);
+      const [submitting, setSubmitting] = useState(false);
+      const [submitError, setSubmitError] = useState(null);
+
+      const update = (k, v) => setAnswers((a) => ({ ...a, [k]: v }));
+      const toggleMulti = (k, v) =>
+        setAnswers((a) => ({
+          ...a,
+          [k]: a[k].includes(v) ? a[k].filter((x) => x !== v) : [...a[k], v],
+        }));
+
+      const matchedGrants = useMemo(() => matchGrants(answers), [answers]);
+
+      const resetAll = () => {
+        setStep(STEP.WELCOME);
+        setAnswers(INITIAL_ANSWERS);
+        setSubmitError(null);
+      };
+
+      const handleSubmit = async () => {
+        setSubmitting(true);
+        setSubmitError(null);
+
+        const payload = {
+          ...answers,
+          matchedGrants: matchedGrants.map((g) => g.name),
+          source: "questionnaire",
+          submittedAt: new Date().toISOString(),
+        };
+
+        const result = await submitToAppsScript(payload);
+
+        if (result.ok) {
+          setSubmitting(false);
+          setStep(STEP.CONFIRMED);
+        } else {
+          setSubmitting(false);
+          setSubmitError(result.error || "network error");
+        }
+      };
+
+      const totalQuestionSteps = 10;
+      const inQuestionnaire = step >= STEP.ORG_TYPE && step <= STEP.EXPERIENCE;
+      const progress = inQuestionnaire ? (step / totalQuestionSteps) * 100 : 0;
+
+      let body;
+      let heading = null;
+
+      switch (step) {
+        case STEP.WELCOME:
+          body = <Welcome onStart={() => setStep(STEP.ORG_TYPE)} />;
+          break;
+
+        case STEP.ORG_TYPE:
+          heading = { step: 1, title: "What best describes your organization?", subtitle: "This shapes which funders are likely to be a fit." };
+          body = (
+            <ChoiceGrid
+              value={answers.orgType}
+              onChange={(v) => { update("orgType", v); setStep(STEP.STAGE); }}
+              options={[
+                { value: "startup", label: "For-profit startup / SMB", desc: <>Building a product or technology. Seeking <InfoTooltip term="non-dilutive">Funding that doesn't require giving up equity in your company. Grants are non-dilutive by definition — you receive the money without selling shares or taking on debt.</InfoTooltip> funding.</>, icon: <Building2 size={20} /> },
+                { value: "nonprofit", label: "Nonprofit organization", desc: <><InfoTooltip term="501(c)(3)">A US tax-exempt nonprofit status. 501(c)(3) orgs can receive tax-deductible donations and are eligible for most foundation and government grants. International equivalents include UK charities, EU associations, Canadian registered charities, etc.</InfoTooltip> or equivalent. Mission-driven programs or services.</>, icon: <Users size={20} /> },
+                { value: "research", label: "University / research institution", desc: "Academic research. Faculty, labs, or research centers.", icon: <Target size={20} /> },
+                { value: "individual", label: "Individual researcher / founder", desc: "Pre-incorporation, solo, or exploring options.", icon: <FileText size={20} /> },
+              ]}
+            />
+          );
+          break;
+
+        case STEP.STAGE:
+          heading = { step: 2, title: "Where are you in the grant process?" };
+          body = (
+            <ChoiceGrid
+              value={answers.stage}
+              onChange={(v) => { update("stage", v); setStep(STEP.FUNDER); }}
+              options={[
+                { value: "exploring", label: "Just exploring", desc: "Curious about what's out there. Haven't applied before." },
+                { value: "identified", label: "I have specific grants in mind", desc: "I know which programs I want to pursue." },
+                { value: "applying", label: "Actively applying", desc: "Draft in progress or deadline approaching." },
+                { value: "pipeline", label: "Building a pipeline", desc: "Planning multiple applications over the next few months." },
+              ]}
+            />
+          );
+          break;
+
+        case STEP.FUNDER:
+          heading = { step: 3, title: "Which funders interest you?", subtitle: "Select all that apply. Not sure what some of these mean? Hover or tap the highlighted terms." };
+          body = (
+            <>
+              <MultiGrid
+                values={answers.funderType}
+                onToggle={(v) => toggleMulti("funderType", v)}
+                options={[
+                  { value: "foundation", label: "Foundation, state & local" },
+                  { value: "sbir", label: <><InfoTooltip term="SBIR / STTR">The Small Business Innovation Research (SBIR) and Small Business Technology Transfer (STTR) programs are the largest US government source of non-dilutive R&D funding for small businesses — over $4B a year across 11 federal agencies (NIH, NSF, DoD, DoE, USDA, NASA, and others). Phase I awards typically fund feasibility ($150K–$300K). Phase II funds development ($750K–$2M).</InfoTooltip></> },
+                  { value: "federal", label: "NSF, NIH, DoD, DoE, USDA" },
+                  { value: "eic-eu", label: <><InfoTooltip term="EIC / EU / Horizon Europe">The European Innovation Council (EIC) and Horizon Europe are the EU's main research and innovation funding programs. The EIC Accelerator supports startups and SMEs with up to €2.5M grants plus equity. Horizon Europe funds large collaborative research projects (€2M–€20M). Eligibility generally requires a presence in an EU member state or associated country.</InfoTooltip></> },
+                  { value: "private", label: "Private / corporate giving" },
+                  { value: "unsure", label: "Not sure yet" },
+                ]}
+              />
+              <NavRow onBack={() => setStep(STEP.STAGE)} onNext={() => setStep(STEP.SIZE)} nextDisabled={answers.funderType.length === 0} />
+            </>
+          );
+          break;
+
+        case STEP.SIZE:
+          heading = { step: 4, title: "What funding range are you targeting?", subtitle: "A rough estimate is fine." };
+          body = (
+            <ChoiceGrid
+              value={answers.fundingSize}
+              onChange={(v) => { update("fundingSize", v); setStep(STEP.TIMELINE); }}
+              options={[
+                { value: "small", label: "Under $100K", desc: "Foundation, state, Amber Grant, small USDA programs." },
+                { value: "medium", label: "$100K – $500K", desc: <>SBIR <InfoTooltip term="Phase I">SBIR Phase I funds feasibility studies — proving your concept works. Awards range from $150K to $300K depending on agency, over 6–12 months. You must complete Phase I before applying for Phase II funding.</InfoTooltip>, USDA SBIR, federal and state programs.</> },
+                { value: "large", label: "$500K – $3M", desc: <>SBIR <InfoTooltip term="Phase II">SBIR Phase II funds R&D and commercialization after a successful Phase I. Awards range from $750K to $2M (occasionally more) over 2 years. Only Phase I awardees from the same agency are eligible to apply.</InfoTooltip>, NSF, NIH, EIC Transition, major federal.</> },
+                { value: "xlarge", label: "$3M+", desc: "EIC Accelerator, Horizon Europe, large federal." },
+                { value: "unsure", label: "Not sure yet", desc: "Help me figure out what's realistic." },
+              ]}
+            />
+          );
+          break;
+
+        case STEP.TIMELINE:
+          heading = { step: 5, title: "When do you need funding?" };
+          body = (
+            <ChoiceGrid
+              value={answers.timeline}
+              onChange={(v) => { update("timeline", v); setStep(STEP.GEOGRAPHY); }}
+              options={[
+                { value: "urgent", label: "Within 1–2 months", desc: "Deadline soon. Need to move fast." },
+                { value: "quarter", label: "3–6 months", desc: "Standard planning window." },
+                { value: "year", label: "6–12 months", desc: "Planning ahead strategically." },
+                { value: "flexible", label: "Flexible", desc: "Still shaping the strategy." },
+              ]}
+            />
+          );
+          break;
+
+        case STEP.GEOGRAPHY:
+          heading = { step: 6, title: "Where are you based?", subtitle: "Eligibility for EU programs depends on where your organization is established." };
+          body = (
+            <ChoiceGrid
+              value={answers.geography}
+              onChange={(v) => { update("geography", v); setStep(STEP.SECTOR); }}
+              options={[
+                { value: "us", label: "United States", desc: "US-based organization. SBIR and federal eligibility." },
+                { value: "eu", label: "European Union / Horizon-associated", desc: "EU Member State or associated country. EIC eligibility." },
+                { value: "both", label: "Both US and EU presence", desc: "Entities in both regions — we can pursue funding on both sides." },
+                { value: "global", label: "Elsewhere", desc: "Outside US and EU. Private foundations may still be options." },
+              ]}
+            />
+          );
+          break;
+
+        case STEP.SECTOR:
+          heading = { step: 7, title: "What sector does your work fall into?", subtitle: "Pick the closest match." };
+          body = (
+            <ChoiceGrid
+              compact
+              value={answers.sector}
+              onChange={(v) => { update("sector", v); setStep(STEP.MATURITY); }}
+              options={[
+                { value: "health", label: "Health, biotech, life sciences", desc: "Diagnostics, therapeutics, medical devices, public health." },
+                { value: "deeptech", label: "Deep tech & advanced R&D", desc: "Quantum, photonics, materials, semiconductors, fundamental research." },
+                { value: "ai", label: "AI, software, data", desc: "Machine learning, platforms, developer tools, analytics." },
+                { value: "cleantech", label: "Clean energy & climate", desc: "Energy, grid, storage, carbon, climate adaptation." },
+                { value: "hardware", label: "Hardware & advanced manufacturing", desc: "Robotics, manufacturing, defense-relevant tech." },
+                { value: "agtech", label: "AgTech & food systems", desc: "Precision ag, food safety, rural tech, sustainable agriculture." },
+                { value: "social", label: "Social impact & community", desc: "Nonprofit programs, community services, workforce development." },
+                { value: "arts", label: "Arts, culture, education", desc: "Creative, humanities, K-12 and higher ed." },
+              ]}
+            />
+          );
+          break;
+
+        case STEP.MATURITY:
+          heading = { step: 8, title: "How mature is your project or technology?", subtitle: "This maps to TRL (Technology Readiness Level) for federal and EU programs." };
+          body = (
+            <ChoiceGrid
+              value={answers.maturity}
+              onChange={(v) => { update("maturity", v); setStep(STEP.TEAM); }}
+              options={[
+                { value: "idea", label: "Idea or early research", desc: "Concept stage, lab research, TRL 1–3." },
+                { value: "prototype", label: "Prototype / proof of concept", desc: "Working prototype validated in the lab, TRL 4–5." },
+                { value: "pilot", label: "Pilot / demonstration", desc: "Validated in a real-world environment, TRL 6–7." },
+                { value: "market", label: "Market-ready or early revenue", desc: "Deployed, early customers, TRL 8+." },
+              ]}
+            />
+          );
+          break;
+
+        case STEP.TEAM:
+          heading = { step: 9, title: "What does your team look like?", subtitle: "This helps us gauge capacity and fit." };
+          body = (
+            <ChoiceGrid
+              value={answers.team}
+              onChange={(v) => { update("team", v); setStep(STEP.EXPERIENCE); }}
+              options={[
+                { value: "solo", label: "Solo or co-founder pair", desc: "1–2 people wearing many hats." },
+                { value: "small", label: "Small team (3–10)", desc: "Early-stage with some dedicated capacity." },
+                { value: "established", label: "Established organization (10+)", desc: "Grants admin, finance, and program staff." },
+                { value: "academic", label: "Academic lab with institutional support", desc: "University sponsored programs office backing you." },
+              ]}
+            />
+          );
+          break;
+
+        case STEP.EXPERIENCE:
+          heading = { step: 10, title: "How much grant experience do you have?", subtitle: "Last question." };
+          body = (
+            <ChoiceGrid
+              value={answers.experience}
+              onChange={(v) => { update("experience", v); setStep(STEP.RESULTS); }}
+              options={[
+                { value: "none", label: "First time applying for a grant", desc: "Never submitted a grant application before." },
+                { value: "some", label: "Some smaller grants won or submitted", desc: "Foundation or state grants, a few tries." },
+                { value: "federal", label: "Federal grant experience", desc: "SBIR submissions, NIH/NSF, or similar." },
+                { value: "extensive", label: "Extensive grant portfolio", desc: "Multiple federal wins or a dedicated grants team." },
+              ]}
+            />
+          );
+          break;
+
+        case STEP.RESULTS:
+          body = (
+            <GrantResults
+              grants={matchedGrants}
+              onBookConsult={() => setStep(STEP.BOOKING)}
+              onRestart={resetAll}
+            />
+          );
+          break;
+
+        case STEP.BOOKING:
+          body = (
+            <ConsultationBooking
+              answers={answers}
+              update={update}
+              onBack={() => setStep(STEP.RESULTS)}
+              onSubmit={handleSubmit}
+              submitting={submitting}
+              submitError={submitError}
+            />
+          );
+          break;
+
+        case STEP.CONFIRMED:
+          body = <Confirmation answers={answers} onRestart={resetAll} />;
+          break;
+
+        default:
+          body = null;
+      }
+
+      return (
+        <div className="min-h-screen" style={{ background: "#F5EFE4" }}>
+          <div className="grain min-h-screen">
+            <header className="border-b" style={{ borderColor: "rgba(26, 26, 26, 0.12)" }}>
+              <div className="max-w-5xl mx-auto px-6 py-5 flex items-center justify-between">
+                <div>
+                  <div className="serif text-xl font-semibold tracking-tight" style={{ color: "#6B1F2A" }}>Hammerslough Group</div>
+                  <div className="text-xs uppercase tracking-[0.2em] mt-0.5" style={{ color: "#4A4A4A" }}>Grant Writing &amp; Consulting</div>
+                </div>
+                <div className="hidden md:flex items-center gap-6 text-xs" style={{ color: "#4A4A4A" }}>
+                  <span>$3M+ secured</span><span>·</span>
+                  <span>300+ federal grants submitted</span><span>·</span>
+                  <span>NSF · NIH · DoD · EIC</span>
+                </div>
+              </div>
+              {inQuestionnaire && (
+                <div className="h-0.5 w-full" style={{ background: "rgba(26, 26, 26, 0.08)" }}>
+                  <div className="h-full transition-all duration-500" style={{ width: `${progress}%`, background: "#6B1F2A" }} />
+                </div>
+              )}
+            </header>
+
+            <main className="max-w-3xl mx-auto px-6 py-12 md:py-20">
+              <div key={step} className="fade-in">
+                {heading && (
+                  <div className="mb-10">
+                    <div className="text-xs uppercase tracking-[0.2em] mb-4" style={{ color: "#7A7A7A" }}>
+                      Step {heading.step} of {totalQuestionSteps}
+                    </div>
+                    <h1 className="serif text-4xl md:text-5xl leading-[1.05] tracking-tight mb-3" style={{ color: "#6B1F2A" }}>{heading.title}</h1>
+                    {heading.subtitle && (
+                      <p className="text-base md:text-lg leading-relaxed max-w-xl" style={{ color: "#4A4A4A" }}>{heading.subtitle}</p>
+                    )}
+                  </div>
+                )}
+                {body}
+              </div>
+            </main>
+
+            <footer className="max-w-5xl mx-auto px-6 py-8 text-xs" style={{ color: "#7A7A7A" }}>
+              <div className="border-t pt-6 flex flex-wrap gap-4 justify-between" style={{ borderColor: "rgba(26, 26, 26, 0.12)" }}>
+                <span>hammersloughgroup.com · a.hammerslough@gmail.com</span>
+                <span>Every questionnaire ends with a free 30-minute consultation.</span>
+              </div>
+            </footer>
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<GrantQuestionnaire />);
+  </script>
+</body>
+</html>
